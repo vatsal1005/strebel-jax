@@ -1,0 +1,7 @@
+jax==0.12.1
+jaxlib==0.12.1
+matplotlib==3.11.2
+mpmath==1.4.1
+numpy==2.5.5
+optax==0.2.9
+pytest==9.2.0
