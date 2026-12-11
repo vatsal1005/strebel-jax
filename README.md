@@ -235,8 +235,8 @@ the best of 10 runs with tuned hyperparameters):
 
 At the three checkpoints the network is about as accurate as the paper's: closer at
 $e^{i\pi/3}$, similar at $1/2$, and less accurate at $-0.2+1.5i$. Its loss distribution is
-higher, about $4\times$ in the median, and more in the mean, which is set by a tail of
-$10^{-5}$–$10^{-4}$ near the real axis. Both gaps are consistent with the compressed schedule
+higher, about $4\times$ in the median, and more in the mean, which is set by a tail from
+$10^{-5}$ to $10^{-4}$ near the real axis. Both gaps are consistent with the compressed schedule
 (150 epochs against about 700) and a single untuned run. The largest errors in $a$ lie near the
 real segment $0\lt \xi\lt 1$. On it $\varphi$ has two double zeros, and just off it $a^{\ast}$ varies
 steeply in $\mathrm{Im}\ \xi$: at $\mathrm{Re}\ \xi=\tfrac12$, $\mathrm{Im}\ a^{\ast}/\mathrm{Im}\ \xi$
