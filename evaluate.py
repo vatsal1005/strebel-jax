@@ -25,16 +25,23 @@ def main():
     ap.add_argument("--run", default="runs/main")
     ap.add_argument("--gt", default="data/ground_truth.npz")
     ap.add_argument("--n-test", type=int, default=10_000)
+    ap.add_argument("--n-train", type=int, default=100_000, help="training moduli (as in train.py)")
+    ap.add_argument("--seed", type=int, default=0, help="training seed (as in train.py)")
     args = ap.parse_args()
     p = load_params(os.path.join(args.run, "best_params.npz"))
     nn = jax.jit(lambda x: accessory_nn(p, x))
     loss = jax.jit(jax.vmap(strebel_loss))
 
+    def stats(xs):
+        l = np.concatenate([np.asarray(loss(nn(xs[i:i + 1000]), xs[i:i + 1000])) for i in range(0, xs.size, 1000)])
+        return {"mean": float(l.mean()), "median": float(np.median(l)), "min": float(l.min()),
+                "max": float(l.max()), "q90": float(np.quantile(l, 0.9))}
+
     out = {}
     test = jnp.asarray(sample_moduli(args.n_test, seed=12345))
-    lt = np.concatenate([np.asarray(loss(nn(test[i:i + 1000]), test[i:i + 1000])) for i in range(0, args.n_test, 1000)])
-    out["test_loss"] = {"mean": float(lt.mean()), "median": float(np.median(lt)), "min": float(lt.min()),
-                        "max": float(lt.max()), "q90": float(np.quantile(lt, 0.9))}
+    out["test_loss"] = stats(test)
+    # the paper's Table 2 reports the loss on its training set; same statistic here (FULL rule)
+    out["train_loss"] = stats(jnp.asarray(sample_moduli(args.n_train, seed=args.seed)))
     out["checkpoints"] = {}
     for name, (xi, a) in CHECKPOINTS.items():
         an = complex(nn(jnp.array([xi]))[0])

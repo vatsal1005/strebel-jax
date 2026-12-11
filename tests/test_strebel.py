@@ -11,8 +11,8 @@ c = jnp.complex128
 
 
 def test_exact_point_all_lengths_real_and_equal():
-    # Z3-symmetric point: the critical graph has six edges of equal length; four faces of
-    # circumference 2 pi give 6 l = 4 pi, so |l| = 2 pi / 3 for every pair.
+    # Tetrahedral point: the critical graph is K4 with the rotation group transitive on its six
+    # edges; four ring domains of circumference 2 pi give 6 l = 4 pi, so |l| = 2 pi / 3.
     l = np.asarray(strebel.all_lengths(c(2 + 2j / np.sqrt(3)), c(np.exp(1j * np.pi / 3))))
     assert np.max(np.abs(l.imag)) < 1e-13
     np.testing.assert_allclose(np.abs(l.real), 2 * np.pi / 3, rtol=0, atol=1e-12)

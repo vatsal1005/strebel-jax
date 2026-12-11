@@ -28,3 +28,15 @@ def test_symmetries(xi):
     assert abs(a_star(np.conj(xi))[0] - np.conj(a)) < 1e-12
     assert abs(a_star(1 - xi)[0] - (4 - a)) < 1e-11
     assert abs(a_star(1 / xi)[0] - a / xi) < 1e-11
+
+
+def test_line_re_xi_half():
+    # On Re xi = 1/2, 1 - xi = conj(xi), so the two symmetries force Re a* = 2. The slope
+    # Im a*/Im xi steepens toward the real segment, where phi acquires two double zeros
+    # (quoted in the README).
+    r = {}
+    for y in (0.2, 1e-3):
+        a, res = a_star(0.5 + 1j * y)
+        assert res < 1e-13 and abs(a.real - 2) < 1e-12
+        r[y] = a.imag / y
+    assert abs(r[0.2] - 2.338) < 1e-3 and abs(r[1e-3] - 3.273) < 1e-3
