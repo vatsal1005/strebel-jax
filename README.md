@@ -23,7 +23,7 @@ $n=4,5$, but for $n\ge 6$ the equations depend on the shape of the critical grap
 not known before the solution. The paper's idea is to replace those equations with a loss
 that never mentions the graph.
 
-For $n=4$ fix the punctures at $\lbrace 0,1,\xi,\infty\rbrace $. Up to one complex **accessory parameter**
+For $n=4$ fix the punctures at $\lbrace 0,1,\xi,\infty\rbrace$. Up to one complex **accessory parameter**
 $a$, the differential is (eq. 2.10)
 
 $$
@@ -103,7 +103,7 @@ quadrature, a one-line convex problem. That is the lesson the tests encode.
 for simple zeros.
 
 **Factorisation.** On the segment $z(t)=m+ht$, $t\in[-1,1]$, $m=\tfrac{z_i+z_j}2$,
-$h=\tfrac{z_j-z_i}2$, and with $\lbrace k,l\rbrace $ the other two zeros,
+$h=\tfrac{z_j-z_i}2$, and with $\lbrace k,l\rbrace$ the other two zeros,
 
 $$
 P(z(t))=h^2(1-t^2)(z-z_k)(z-z_l)
@@ -123,7 +123,7 @@ $\sqrt\varphi$, sign-tracking keeps the *value* continuous, while the analytic c
 $\pm i/(z-x)$ changes sign across $x$, so it lands on the wrong sheet.
 
 **Poles, including poles on the path.** $g$ has simple poles at $t=\tau_p=(p-m)/h$,
-$p\in\lbrace 0,1,\xi\rbrace $, with residues $R_p=\sqrt{p-z_k}\sqrt{p-z_l}/(q'(p)\ h)$. They are
+$p\in\lbrace 0,1,\xi\rbrace$, with residues $R_p=\sqrt{p-z_k}\sqrt{p-z_l}/(q'(p)\ h)$. They are
 subtracted and added back exactly using
 
 $$
@@ -147,7 +147,7 @@ $n$-point panel resolves a branch point at normalised distance $x$ (distance in 
 panel width) to $\sim(2x+\sqrt{4x^2+1})^{-2n}$. Grading resolves zeros near the *ends* of a
 segment, such as nearly merged double zeros, but a zero lying almost on the *interior* of
 $[z_i,z_j]$ cannot be resolved by any fixed rule. Such a pair carries no independent
-information, because continuing through $z_k$ gives $\ell_{ij}\in\lbrace \pm\ell_{ik}\pm\ell_{kj}\rbrace $
+information, because continuing through $z_k$ gives $\ell_{ij}\in\lbrace \pm\ell_{ik}\pm\ell_{kj}\rbrace$
 with both sub-pairs strictly shorter. The loss therefore weights each pair by a $C^1$ ramp
 $w_{ij}\in[0,1]$, which is $0$ for $x\lt \tfrac12$ and $1$ for $x\gt 1$:
 
@@ -175,7 +175,7 @@ $2+0.0157i$. Both cases are now regression tests.
 subtraction. They agree to $10^{-12}$. Autodiff gradients of $\mathcal L_w$ agree with central
 differences to $10^{-6}$ relative.
 
-**A by-product.** At $\xi=e^{i\pi/3}$ the punctures $\lbrace 0,1,\xi,\infty\rbrace $ are, up to a Möbius
+**A by-product.** At $\xi=e^{i\pi/3}$ the punctures $\lbrace 0,1,\xi,\infty\rbrace$ are, up to a Möbius
 map, the vertices of a regular tetrahedron. By uniqueness, the Strebel differential inherits
 the tetrahedral rotation group. Its zeros sit at the dual vertices, its critical graph is the
 tetrahedron's edge graph $K_4$ (every pair of zeros is joined by an edge), and the group acts
