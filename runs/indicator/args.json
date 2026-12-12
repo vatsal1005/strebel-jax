@@ -1,0 +1,13 @@
+{
+ "data": "data/indicator.npz",
+ "epochs": 600,
+ "batch": 64,
+ "lr": 7e-05,
+ "decay": 0.99,
+ "period": 5,
+ "weight_decay": 0.0015,
+ "clip": 4.0,
+ "patience": 100,
+ "seed": 0,
+ "out": "runs/indicator"
+}

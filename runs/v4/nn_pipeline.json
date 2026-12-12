@@ -1,0 +1,38 @@
+{
+ "trapezoid_nn": 72.26791451573519,
+ "grid_points_in_V_nn": 220989,
+ "mc_nn_runs": [
+  72.22995251867506,
+  72.29307149815867,
+  72.2126300715087,
+  72.16064082743027,
+  72.40384635690128
+ ],
+ "mc_nn_mean": 72.2600282545348,
+ "mc_nn_std": 0.09327982207533034,
+ "trapezoid_exact": 72.33898041346094,
+ "trapezoid_theta_exact_mu_nn": 72.2975793601996,
+ "trapezoid_theta_nn_mu_exact": 72.30712281402509,
+ "trapezoid_nn_check": 72.26791451573517,
+ "trapezoid_nn_upper_half_x2": 72.31486590082478,
+ "trapezoid_nn_lower_half_x2": 72.22096313064556,
+ "grid_points_in_V_exact": 220896,
+ "grid_nn_in_exact_out": 639,
+ "grid_nn_out_exact_in": 546,
+ "mu_nn_rel_err_median_abs": 0.0008384864921413548,
+ "mu_nn_rel_err_p90_abs": 0.0029262588376213206,
+ "mu_nn_rel_err_weighted_mean": -0.0005723201104675552,
+ "trapezoid_exact_error": -0.05129499163206219,
+ "nn_label_errors": 1185,
+ "nn_label_errors_within_2_cells_of_boundary": 1185,
+ "subgrid_rms_error": {
+  "3": 0.09066168246800844,
+  "4": 0.1017782903864143,
+  "5": 0.15808288128558987,
+  "7": 0.2446372664471618
+ },
+ "exact_grid_max_residual": 4.1208517665125085e-10,
+ "exact_grid_points_residual_above_1e-12": 93,
+ "exact_grid_points_residual_above_1e-12_in_V": 0,
+ "exact_grid_fallbacks": 169
+}
