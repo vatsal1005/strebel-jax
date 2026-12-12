@@ -44,3 +44,27 @@ def continue_a(xi, n_steps=24, xi_start=XI0, a_start=A0):
     for s in np.linspace(0, 1, n_steps + 1)[1:]:
         a, res = solve_a(xi_start + s * (xi - xi_start), a)
     return a, res
+
+
+def _gn_steps(x, xi, iters):
+    def step(_, x):
+        r = _residuals(x, xi)
+        Jm = jax.jacfwd(_residuals)(x, xi)
+        dx, *_ = jnp.linalg.lstsq(Jm, -r)
+        return x + dx
+    x = jax.lax.fori_loop(0, iters, step, x)
+    return x, jnp.max(jnp.abs(_residuals(x, xi)))
+
+
+_gn_batch = jax.jit(jax.vmap(_gn_steps, in_axes=(0, 0, None)), static_argnums=2)
+
+
+def solve_batch(xi, a_init, iters=8):
+    """Gauss-Newton for many moduli at once, from initial guesses a_init (e.g. the network).
+
+    Returns (a*, max |w Im l| at a*) per modulus; callers must check the residuals.
+    """
+    xi = jnp.asarray(xi, dtype=jnp.complex128)
+    x = jnp.stack([jnp.real(a_init), jnp.imag(a_init)], axis=1).astype(jnp.float64)
+    x, res = _gn_batch(x, xi, iters)
+    return np.asarray(x[:, 0] + 1j * x[:, 1]), np.asarray(res)
