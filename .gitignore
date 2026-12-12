@@ -4,3 +4,6 @@ __pycache__/
 runs/*/checkpoint.pkl
 runs/*/checkpoint.pkl.tmp
 *.log
+runs/v4/exact_grid/
+*.tmp
+*.tmp.npz
