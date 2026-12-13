@@ -565,7 +565,7 @@ $$
 $$
 
 so $\mu=\rho_0^{-4}\rho_1^{-2m}$ is $5^{25/3}/2^{44/3}=25.6829$ for $n=5$, $3^9/2^8$ for $n=6$ and $2^{12}$ for
-$n=8$ (and $16$ for $n=4$, where $\rho=(\tfrac12,1,1,\tfrac12)$). For $n=4,\dots,8$ the code gives $A=0$ and
+$n=8$. For $n=4$, i.e. $m=2$, it is $16$, with $\rho_0=\rho_\infty=\tfrac12$ and $\rho_{\pm1}=1$. For $n=4,\dots,8$ the code gives $A=0$ and
 residuals below $10^{-13}$, and these radii to $2\times10^{-14}$.
 
 ## 12. Five punctures without networks (`sftnn/quintic.py`, `sftnn/v5.py`, `make_v5.py`)
