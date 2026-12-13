@@ -7,3 +7,5 @@ runs/*/checkpoint.pkl.tmp
 runs/v4/exact_grid/
 *.tmp
 *.tmp.npz
+runs/v5/*.npz
+runs/v5/queue.sh

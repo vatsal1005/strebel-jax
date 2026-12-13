@@ -6,22 +6,26 @@ The paper trains two networks on the four-punctured sphere: one for the accessor
 the Strebel differential, without labels, and one for the vertex region. With the mapping radii,
 these give the quartic contact term $v_4$ of the closed-string tachyon. This repository
 reproduces each step and checks each network against a computation of the same quantity
-without networks.
+without networks. Sections 11 and 12 extend the method to any number of punctures and compute
+the quintic term $v_5$ without networks.
 
 | | this repo | literature |
 |---|---|---|
 | $v_4$ without networks: Newton solver, traced critical graph, boundary-fitted quadrature (§8) | $72.3902754051$, two quadratures agreeing to $2\times10^{-11}$ | $72.390\pm0.003$ (Moeller 2004); $72.39$ (Belopolsky 1994); $72.414$ (Yang–Zwiebach 2005) |
 | $v_4$ from the two networks: trapezoid on the paper's $700\times700$ grid / Monte Carlo, 5 runs of $2\times10^6$ points (§10) | $72.268$ / $72.26\pm0.09$ | $72.396$ / $72.366\pm0.096$ (Erbin–Fırat, best network) |
 | the same grid with exact $a^{\ast}$ and exact vertex region (§10) | $72.339$ | – |
+| $v_5$ without networks: Newton solver on the prism cells of the vertex region, product quadrature (§12) | $\kappa^2V_{t^5}=9.92118\pm0.00001$, i.e. $v_5=-1190.542\pm0.001$ | $\kappa^2V_{t^5}=9.924\pm0.008$ (Moeller 2006) |
 | mapping radii $\rho_0,\rho_1,\rho_\xi,\rho_\infty$ at $\xi=-0.2+1.5i$ (§6) | $0.698193,\ 0.886280,\ 1.341185,\ 0.461379$ | $0.69819,\ 0.88628,\ 1.34118,\ 0.46138$ (Moeller 2004) |
 | accessory network: median loss on the training moduli (§5) | $1.7\times10^{-7}$ | $3.8\times10^{-8}$ |
 | vertex-region network: accuracy on test moduli (§9) | $99.73\%$ | $99.68\%$ |
-| tests | `pytest tests`: 75 tests, ~3 min on a laptop CPU | |
+| tests | `pytest tests`: 99 tests, ~5 min on a laptop CPU | |
 
 Without networks, $v_4=72.3902754051$, inside Moeller's error bar. The network pipeline is low by
 $0.122$, or $0.17\%$, which is inside the spread of the paper's four networks, $72.320\pm0.146$.
 Replacing its inputs one at a time on the same grid splits this into $-0.051$ from the trapezoid
 grid itself, $-0.041$ from the accessory network and $-0.032$ from the vertex-region network (§10).
+For five punctures, without networks, $\kappa^2V_{t^5}=9.92118\pm0.00001$, $0.35\sigma$ below Moeller's Monte
+Carlo value $9.924\pm0.008$ (§12).
 
 ![vertex region and v4](figs/v4.png)
 
@@ -519,11 +523,196 @@ All of these errors are a few hundredths, the size of the paper's own deviations
 so agreement at that level does not by itself validate the networks. The paper's uncertainty
 from its four networks, $\pm0.146$, is the size of the total error found here, $-0.122$.
 
-## 11. Reproduce
+## 11. Any number of punctures (`sftnn/general.py`)
+
+Put the punctures at $\lbrace0,1,\xi_1,\dots,\xi_{n-3},\infty\rbrace$, write $p=(0,1,\xi_1,\dots,\xi_{n-3})$ for the
+finite ones and $q(z)=\prod_j(z-p_j)$. Every quadratic differential with $\varphi\sim-(z-p)^{-2}$ at all
+$n$ punctures is
+
+$$
+\varphi=\frac{P}{q^2},\qquad P(z)=q(z)\bigl(A(z)-z^{n-3}\bigr)+L(z),\qquad
+L(z)=-\sum_j q'(p_j)\ \frac{q(z)}{z-p_j},
+$$
+
+with $A(z)=a_0+a_1z+\dots+a_{n-4}z^{n-4}$: $n-3$ complex accessory parameters. Indeed the conditions
+are $P(p_j)=-q'(p_j)^2$ at the $n-1$ finite punctures and, at $\infty$, $\deg P=2n-4$ with leading
+coefficient $-1$. $L$ is the Lagrange interpolant of the first set, so $P-L$ is divisible by $q$,
+and the quotient is $A-z^{n-3}$. For $n=4$ this is §1's $P$ with $a=a_0+1+\xi$.
+
+Nothing else changes. $\varphi$ is Strebel iff all $\binom{2n-4}{2}$ complex lengths between its
+$2n-4$ zeros are real, which is $2(n-3)$ independent real conditions for $2(n-3)$ real unknowns.
+The segment integrals of §3 (any number of other zeros and punctures on the factorised
+integrand), the pair weights and their connectivity argument, and the mapping radii of §6 (with
+$\infty$ treated in $1/z$) carry over unchanged.
+
+**Checks** (`tests/test_general.py`, 17 tests).
+
+* For $n=4$ the numerator and the six lengths equal those of `sftnn/strebel.py` to $10^{-13}$, and
+  the four radii those of `sftnn/radii.py` to $10^{-14}$.
+* The normalisation at every puncture, for $n=5,6,7$, and the inverse map from $P$ back to $A$.
+* The exact solutions below, for $n=4,\dots,8$.
+
+**Symmetric points.** With the punctures at $0$, $\infty$ and the $m$-th roots of unity $\omega^k$, $\omega=e^{2\pi i/m}$, $m=n-2$,
+$P=-(z^{2m}+(m^2-2)z^m+1)$, i.e. $A=0$. Under $t=z^m$ this is the unique differential with these
+residues on the three-punctured $t$-sphere, hence Strebel, and so is its pull-back. The radii
+are elementary there: on the ray from $0$ to the zero $t=-v$, where $v+1/v=m^2-2$, the integrand of §6
+is $\sqrt{s^2-(m^2-2)s+1}/(s(1+s))$, whose antiderivative is a sum of logarithms, and the same
+holds at $t=1$. For $m\ge3$,
+
+$$
+\rho_0=\rho_\infty=\Bigl(\frac{m-2}{m+2}\Bigr)^{1/2}\Bigl(\frac{4}{m^2-4}\Bigr)^{1/m},\qquad
+\rho_{\omega^k}=\Bigl(\frac{m-2}{m+2}\Bigr)^{1/m}\frac{4}{\sqrt{m^2-4}},
+$$
+
+so $\mu=\rho_0^{-4}\rho_1^{-2m}$ is $5^{25/3}/2^{44/3}=25.6829$ for $n=5$, $3^9/2^8$ for $n=6$ and $2^{12}$ for
+$n=8$ (and $16$ for $n=4$, where $\rho=(\tfrac12,1,1,\tfrac12)$). For $n=4,\dots,8$ the code gives $A=0$ and
+residuals below $10^{-13}$, and these radii to $2\times10^{-14}$.
+
+## 12. Five punctures without networks (`sftnn/quintic.py`, `sftnn/v5.py`, `make_v5.py`)
+
+**Target.** Moeller ([hep-th/0609209](https://arxiv.org/abs/hep-th/0609209), eq. 6.12) finds the quintic
+tachyon coupling $\kappa^2V_{t^5}=9.924\pm0.008$, integrating $\mu$ over $1/120$ of $V_{0,5}$ by VEGAS Monte Carlo on
+interpolated grids (eq. 6.2; the error is dominated by the interpolation). In the paper's normalisation
+(eq. 3.11), $v_5=-\tfrac{2}{\pi^2}\int_{V_{0,5}}\mu\ d^2\xi_1d^2\xi_2=-5!\ \kappa^2V_{t^5}$, so the target is
+$v_5=-1190.9\pm1.0$. In the same way $v_4=-4!\ \kappa^2V_{t^4}$.
+
+**The critical graph is a prism.** For simple zeros the graph is trivalent, and Euler's formula
+with five faces gives 6 vertices and 9 edges. In $V_{0,5}$ it has no loops, bridges or bigons.
+
+* A loop bounds a face of perimeter $2\pi$ by itself, so the face on its other side exceeds $2\pi$.
+* A bridge runs inside one face, and the closed curve around either side of it is shorter than
+  that face's perimeter, $2\pi$. It encloses at least two punctures (with one, the outer face
+  would again exceed $2\pi$).
+* A bigon with edges $a,b$: the curves around it and either neighbouring face have lengths
+  $4\pi-2a$ and $4\pi-2b$, so $a=b=\pi$, a set of measure zero.
+
+Parallel edges imply a bigon or a bridge, so the graph is simple, and the only simple planar cubic
+graph on 6 vertices is the triangular prism, since $K_{3,3}$ is not planar. Moeller finds the same.
+Label its zeros $u_1,u_2,u_3$ (one triangle) and $v_1,v_2,v_3$ (the other), with vertical edges
+$f_a=u_av_a$, triangle edges $e_a$ opposite $u_a$ and $e_{a+3}$ opposite $v_a$, and quadrilateral faces
+$Q_a$ bounded by $e_a$, $e_{a+3}$ and the two verticals other than $f_a$. With
+
+$$
+\alpha_a=\pi-\ell(e_a),\qquad \beta_a=\pi-\ell(e_{a+3}),\qquad
+\textstyle\sum_a\alpha_a=\sum_a\beta_a=\pi,\qquad \ell(f_a)=\pi-\alpha_a-\beta_a ,
+$$
+
+all five faces have perimeter $2\pi$, and $t=(\alpha_1,\alpha_2,\beta_1,\beta_2)$ are coordinates on the
+**cell** of one labelling (Strebel's theorem: the metric graph determines the surface).
+
+**Vertex region in the cell.** A curve around two faces that share edges of total length $x$ has
+length $4\pi-2x$, so $V_{0,5}$ requires $\ell(e_a)\le\pi$ (around $Q_a$ and a triangle); around two
+quadrilaterals the bound holds because the verticals sum to $\pi$. With positive verticals the cell
+part of $V_{0,5}$ is the polytope
+
+$$
+P=\lbrace\alpha,\beta\ge0,\ \textstyle\sum\alpha=\sum\beta=\pi,\ \alpha_a+\beta_a\le\pi\rbrace,\qquad
+\mathrm{vol}\ P=\pi^4/8 .
+$$
+
+(For fixed $\alpha$ the constraints cut three disjoint corners, of total area fraction $\sum_a\alpha_a^2/\pi^2$,
+off the $\beta$-triangle of area $\pi^2/2$, and that fraction averages to $\tfrac12$ over the $\alpha$-triangle.)
+
+The prism has 6 orientation-preserving automorphisms, so $V_{0,5}$ is the union of $5!/6=20$
+labelled cells, all with the same integral (relabelling invariance of $\mu\ d^4\xi$), and
+
+$$
+\int_{V_{0,5}}\mu\ d^4\xi=20\ I_{\rm cell},\qquad I_{\rm cell}=\int_P\mu\bigl(\xi(t)\bigr)\ \Bigl\lvert\det\frac{\partial\xi}{\partial t}\Bigr\rvert\ d^4t,
+\qquad \kappa^2V_{t^5}=\frac{I_{\rm cell}}{3\pi^2}.
+$$
+
+**Solving in the cell.** At the symmetric point of §11, $\xi=(\omega,\omega^2)$ with $\omega=e^{2\pi i/3}$ and $A=0$, the triangles are
+the faces of $0$ and $\infty$ and all $\alpha_a=\beta_a=\pi/3$. Every point of $P$ is reached by
+continuation from there. The unknowns are $(\xi_1,\xi_2,a_0,a_1)$ (8 real); the equations are the 15
+weighted Strebel residuals and the nine weighted edge-length residuals
+$w_e\ \mathrm{wrap}(s_e\ \mathrm{Re}\ \ell_e-L_e(t))$, where $\ell_e$ is the segment integral between the edge's
+two zeros, $s_e=\pm1$ its orientation at the seed, and $\mathrm{wrap}$ removes the $2\pi$ by which the
+segment can differ from the edge when it passes a puncture on the other side. Three things are
+tracked along the path, because each fails silently otherwise:
+
+* the zeros keep their labels (each is polished by Newton on $P$ from its previous position,
+  never re-sorted from an eigenvalue solver);
+* the root $\sqrt{u_k}$ of each bisector direction (§3) is chosen continuously: the principal root
+  flips sign when $u_k$ crosses the negative axis, and with it the sign of $\ell_e$;
+* chords of the outer triangle are computed in $1/z$, where they do not pass near $\infty$.
+
+Steps are predictor–corrector along straight lines in $t$ (tangent from the implicit function
+theorem, Gauss–Newton with QR, step halving on failure). The same Jacobian gives
+$\partial\xi/\partial t$.
+
+**Singularities.** In the coordinates $\phi_a=\ell(f_a)$ (the verticals) and $\alpha$, the cell is
+$\phi\in\Delta=\lbrace\phi\ge0,\ \sum\phi=\pi\rbrace$ and $\alpha\in H(\phi)$, a hexagon, with unit Jacobian. The
+walls $\phi_a=0$, where two zeros merge, are the sides of $\Delta$; the faces of $H$ are the boundary of
+$V_{0,5}$. `probe_v5.py` follows $f=\mu\ \lvert\det\partial\xi/\partial t\rvert$ along straight lines from the
+symmetric point to the distance $d=10^{-8}$ (in units of the line's length) from a target:
+
+| target | $f$ per decade of $d$ | behaviour |
+|---|---|---|
+| a face, $\ell(e_1)=\pi$ | increments $1.64,\ 0.18,\ 0.019,\dots$ | smooth, $f\to19.1687$ |
+| a wall, $\phi_1=0$ | increments $\to5.0150$ | $\log(1/d)$ |
+| two walls, $\phi_1=\phi_2=0$ | increments $52,54,62,72,82,92,102$ | $\log^2(1/d)$ |
+| a $\mathbb Z_5$ corner, $\alpha=\pi e_1$, $\beta=\pi e_2$ | ratios $\to6.310=10^{4/5}$ | $d^{-4/5}$ |
+
+At the six $\mathbb Z_5$ corners, $\alpha=\pi e_a$ and $\beta=\pi e_b$ with $a\ne b$, four edges shrink to zero and the
+six zeros merge into two triple zeros joined by five edges of length $\pi$. The punctures then sit
+at the fifth roots of unity (up to a Möbius map): $\varphi=-25z^3dz^2/(z^5-1)^2$ is the pull-back of
+$-dt^2/(t(t-1)^2)$ under $t=z^5$, and every $\rho=4/5$. In the frame here the corner is
+$\xi=\bigl(\tfrac{3-\sqrt5}2,\tfrac{1-\sqrt5}2\bigr)$, with $\mu=2205.4035111795$ in closed form, which the cell
+solver approaches as $d^{4/5}$.
+
+**Quadrature.** $f$ is invariant under simultaneous permutations of $a$ and under $\alpha\leftrightarrow\beta$, the 12
+symmetries of the prism (six relabel the punctures, six also reverse the orientation, which
+conjugates $\xi$ and preserves $\mu$). So $I_{\rm cell}$ is 12 times the integral over $\phi_1\ge\phi_2\ge\phi_3$ and
+half of $H(\phi)$. Outer: Duffy coordinates collapsed at the corner $\phi=(\pi,0,0)$, graded cubically
+toward it and toward the wall $\phi_3=0$. Inner: three triangles from the hexagon's centre, graded
+quadratically toward the far edge and by a polynomial smoothstep toward its ends, where the
+hexagon's corners approach the $\mathbb Z_5$ points. Gauss–Legendre in every variable. Each node is
+solved by continuation from a neighbouring node (`make_v5.py` orders them so that every step
+approaches a wall head-on) to a residual below $10^{-10}$. The exceptions (third column below)
+are the outer rule's nodes closest to a corner $\phi=\pi e_a$, at distance $1.2\times10^{-5}$ for $n_r=8$ and
+$1.2\times10^{-6}$ for $n_r=12$, with residuals up to $2\times10^{-6}$; together they contribute less than
+$10^{-15}$ to $I_{\rm cell}$.
+
+| rule $(n_r,n_s,n_\rho,n_\sigma)$ | nodes | residual above $10^{-10}$ | $I_{\rm cell}$ | $\kappa^2V_{t^5}$ |
+|---|---|---|---|---|
+| (4,4,4,4) | 768 | 0 | 293.34868 | 9.90748 |
+| (6,6,6,6) | 3,888 | 0 | 293.75598 | 9.92123 |
+| (8,8,6,6) | 6,912 | 0 | 293.75810 | 9.92131 |
+| (8,8,8,8) | 12,288 | 2 | 293.75406 | 9.92117 |
+| (12,12,8,8) | 27,648 | 18 | 293.75433 | 9.92118 |
+| (8,8,12,12) | 27,648 | 15 | 293.75407 | 9.92117 |
+
+Refining the outer rule from 6 to 8 to 12 points changes $I_{\rm cell}$ by $+2.1\times10^{-3}$, then
+$+2.7\times10^{-4}$; refining the inner rule in the same steps changes it by $-4.0\times10^{-3}$, then
+$+1.0\times10^{-5}$. For a product rule,
+$Q_o\otimes Q_i-1=(Q_o-1)\otimes1+1\otimes(Q_i-1)+(Q_o-1)\otimes(Q_i-1)$: the outer and inner errors add,
+up to a product of the two. So the two 12-point refinements combine to
+$I(12,12,8,8)+I(8,8,12,12)-I(8,8,8,8)$, and taking the sum of the last two changes as its error,
+
+$$
+I_{\rm cell}=293.7543\pm0.0003,\qquad \kappa^2V_{t^5}=9.92118\pm0.00001,\qquad v_5=-1190.542\pm0.001 .
+$$
+
+This is $0.35\sigma$ below Moeller's $9.924\pm0.008$.
+
+**Checks** (`tests/test_quintic.py`, 7 tests).
+
+* At the symmetric point the traced graph is the prism with triangle edges $2\pi/3$ (around $0$ and
+  $\infty$) and verticals $\pi/3$, to $10^{-12}$.
+* At a random cell point the traced graph is the prescribed prism, with all nine edge lengths
+  equal to their targets to $10^{-10}$, and it lies in $V_{0,5}$.
+* The integrand at the 12 images of that point under the cell symmetries agrees to $10^{-10}$.
+* Just outside $P$, at $\ell(e_1)=\pi+0.2$, the girth is $2\pi-0.4$ (the curve around $Q_1$ and a
+  triangle), to $10^{-9}$.
+* $z\mapsto1-z$ and $z\mapsto1/z$ map a Strebel solution to a zero of the loss, below $10^{-24}$, that Newton
+  recovers from a perturbed start, and $\mu$ transforms as a density, to $10^{-12}$.
+* The $\mathbb Z_5$ corner limit above, to $2\times10^{-5}$ at $d\approx10^{-6}$.
+
+## 13. Reproduce
 
 ```bash
 pip install -r requirements.txt
-pytest tests                                   # 75 tests, ~3 min
+pytest tests                                   # 99 tests, ~5 min
 
 # accessory network (§§4-5)
 python make_ground_truth.py                    # 300 solves, ~2 min
@@ -539,9 +728,16 @@ python train_indicator.py                      # vertex-region network, ~7 min
 python evaluate_v4.py --exact-grid             # v4 from the networks, and on the same grid
                                                # with exact ingredients, ~45 min
 python make_figure_v4.py
+
+# five punctures (§§11-12)
+python make_v5.py 8 8 8 8                      # v5 without networks, 12,288 nodes, ~18 min on 4 cores
+python make_v5.py 12 12 8 8                    # finer outer rule, ~42 min
+python make_v5.py 8 8 12 12                    # finer inner rule, ~40 min
+python probe_v5.py                             # the integrand near walls and corners, ~2 min
 ```
 
-`make_v4.py` and `evaluate_v4.py` save their progress and resume after an interruption.
+`make_v4.py` and `evaluate_v4.py` save their progress and resume after an interruption;
+`make_v5.py` does not (one rule per run).
 
 ## Layout
 
@@ -556,18 +752,24 @@ sftnn/graph.py         critical graph by tracing horizontal trajectories; faces,
 sftnn/v4.py            v4 without networks: boundary of V, two quadratures over 1/12 of V
 sftnn/exact.py         a*, Theta and mu for many moduli at once
 sftnn/indicator.py     vertex-region network (real MLP, ELU)
+sftnn/general.py       any n: differential, complex lengths, loss, mapping radii, symmetric points
+sftnn/quintic.py       n = 5: Gauss-Newton solver; the prism cell in edge-length coordinates
+sftnn/v5.py            n = 5: coordinates and graded product rule on the prism cell
 train.py, evaluate.py, make_ground_truth.py, make_figure.py              accessory network
 make_v4.py, make_indicator_data.py, train_indicator.py, evaluate_v4.py,
 make_figure_v4.py                                                         contact term
+make_v5.py, probe_v5.py                                                   five punctures
 data/ground_truth.npz  a*(xi) on 300 held-out moduli
 data/indicator.npz     Theta(xi) labels: 1e5 train, 1e4 validation, 1e4 test moduli
 runs/main/             accessory network: parameters, training log, evaluation
 runs/indicator/        vertex-region network: parameters, training log, accuracies
 runs/v4/               ground_truth.json (v4 without networks), nn_pipeline.json (§10)
+runs/v5/               rule_*.json: v5 without networks, one file per rule; probe.json (§12)
 figs/                  results.png (§5), v4.png (top of this page)
 legacy/                May 2025 code, unchanged; restored commented-out variants
 tests/                 error hierarchy, checkpoints, mpmath cross-checks, symmetries, gradients,
-                       merging zeros, training loop, mapping radii, critical graph, v4
+                       merging zeros, training loop, mapping radii, critical graph, v4,
+                       general n, five punctures
 ```
 
 ## History
