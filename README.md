@@ -7,8 +7,8 @@ the Strebel differential, without labels, and one for the vertex region. With th
 these give the quartic contact term $v_4$ of the closed-string tachyon. This repository
 reproduces each step and checks each network against a computation of the same quantity
 without networks. Sections 11 to 13 extend the method to any number of punctures and compute
-the quintic term $v_5$, without networks and from the networks; section 14 discusses six and more
-punctures.
+the quintic term $v_5$, without networks and from the networks. Section 14 discusses six and more
+punctures, and section 15 the Strebel conditions at higher genus.
 
 | | this repo | literature |
 |---|---|---|
@@ -20,7 +20,7 @@ punctures.
 | mapping radii $\rho_0,\rho_1,\rho_\xi,\rho_\infty$ at $\xi=-0.2+1.5i$ (§6) | $0.698193,\ 0.886280,\ 1.341185,\ 0.461379$ | $0.69819,\ 0.88628,\ 1.34118,\ 0.46138$ (Moeller 2004) |
 | accessory network: median loss on the training moduli (§5) | $1.7\times10^{-7}$ | $3.8\times10^{-8}$ |
 | vertex-region network: accuracy on test moduli (§9) | 99.73% | 99.68% |
-| tests | `pytest tests`: 106 tests, ~5 min on a laptop CPU | |
+| tests | `pytest tests`: 110 tests, ~5 min on a laptop CPU | |
 
 Without networks, $v_4=72.3902754051$, inside Moeller's error bar. The network pipeline is low by
 $0.122$, or 0.17%, which is inside the spread of the paper's four networks, $72.320\pm0.146$.
@@ -883,11 +883,76 @@ test of §7 needs no change.
 
 We know of no published value of the sextic coupling to compare with.
 
+## 15. Higher genus: the Strebel conditions, and one puncture (`sftnn/torus.py`, `torus11.py`)
+
+Let $\Sigma$ be a compact Riemann surface of genus $g$ with punctures $P=\lbrace p_1,\dots,p_n\rbrace$, $n\ge1$,
+$2g-2+n\gt0$, and let $Q_P$ be the quadratic differentials that are holomorphic on $\Sigma\setminus P$ and
+equal $-dz^2/z^2+O(z^{-1})dz^2$ in a local coordinate at each puncture (circumference $2\pi$).
+
+**Accessory parameters.** The difference of two elements of $Q_P$ has at most simple poles at $P$, so
+$Q_P$ is an affine space over $H^0(\Sigma,K^2(P))$, which by Riemann–Roch has dimension $3g-3+n$, since
+$\deg K^2(P)=4g-4+n\gt2g-2$. For $g=0$ these are the $n-3$ parameters of §11; for $g=n=1$, on
+$\mathbb C/(\mathbb Z+\tau\mathbb Z)$ with the puncture at $0$, $\varphi=-(\wp(z)+c)dz^2$.
+
+**The conditions.** Let $\varphi\in Q_P$ have simple zeros $Z$, $\lvert Z\rvert=4g-4+2n$, and let $\pi:\hat\Sigma\to\Sigma$ be
+the double cover branched over $Z$ (genus $\hat g=4g-3+n$). On it $\lambda=\sqrt\varphi$ is a meromorphic
+1-form, odd under the deck involution $\sigma$, with simple poles of residue $\pm i$ over $P$.
+
+*Proposition.* $\varphi$ is the Strebel differential of $(\Sigma,P)$ iff every period of $\lambda$ on
+$\hat\Sigma\setminus\pi^{-1}P$ is real.
+
+*Proof.* If $\varphi$ is Strebel, $\Sigma\setminus P$ retracts onto the critical graph, along whose edges $\lambda$ is
+real. Conversely, if all periods are real, $h=\mathrm{Im}\int\lambda$ is a single-valued harmonic function on
+$\hat\Sigma\setminus\pi^{-1}P$ that tends to $\mp\infty$ at the poles of residue $\pm i$. Its level sets are
+therefore compact, and horizontal trajectories lie in them, so every non-critical trajectory is
+closed: $\varphi$ is Jenkins–Strebel. A ring domain that is an annulus has zeros on both boundaries,
+and a path across it between two of them lifts to a closed cycle (zeros are branch points) whose
+period has imaginary part $\pm2\times$ its height. So every ring domain is a punctured disc around a
+puncture, which with these residues characterises the Strebel differential. $\square$
+
+*Count.* Odd cycles have rank $2(\hat g-g)+n=2(3g-3+n)+n$ in $H_1(\hat\Sigma\setminus\pi^{-1}P)$; even cycles have
+period $0$. The $n$ odd combinations of the loops around the two preimages of a puncture have period
+$\pm4\pi$ for every $\varphi\in Q_P$. That leaves $2(3g-3+n)$ real conditions on the $2(3g-3+n)$ real accessory
+parameters, the balance of genus $0$, where the conditions are the reality of the lengths between
+zeros and the loss of §3 enforces them. On $\Sigma$ itself they read $\mathrm{Im}\int\sqrt\varphi=0$ along every path
+between zeros and every closed curve along which $\sqrt\varphi$ returns to itself.
+
+**One puncture on a torus.** `sftnn/torus.py` evaluates $\wp$ from theta functions and solves
+$\mathrm{Im}\ \ell_1=\mathrm{Im}\ \ell_\tau=0$ in the zero $z_0$, where $c=-\wp(z_0)$, with
+$\ell_w=\int_{z_0}^{-z_0+w}\sqrt\varphi\ dz$ on straight segments. Oriented so that
+$\mathrm{Re}\ \ell_w\gt0$, they satisfy $\ell_1+\ell_\tau+\ell_{1+\tau}=\pi$ for every $z_0$ near the solution,
+not only at it (on the double cover their cycles add up to a loop around the puncture), so the third
+condition follows. The critical graph has 2 zeros, 3 edges and one face of perimeter $2\pi$: a theta
+graph with $\ell_1+\ell_2+\ell_3=\pi$, or a figure eight when the zeros merge at a half-period.
+`torus11.py`:
+
+| $\tau$ | $c$ | edge lengths, in units of $\pi$ | shortest cycle, in units of $\pi$ |
+|---|---|---|---|
+| $e^{i\pi/3}$ | $0$ | $1/3,\ 1/3,\ 1/3$ | $0.6667$ |
+| $0.4+1.0i$ | $0.7945-0.3568i$ | $0.4486,\ 0.3383,\ 0.2131$ | $0.5514$ |
+| $0.3+1.2i$ | $1.7577-0.2707i$ | $0.5932,\ 0.2936,\ 0.1132$ | $0.4068$ |
+| $2i$ | $3.1427$ | $0.8902,\ 0.1098$ (double zero) | $0.1098$ |
+
+The periods are real to $10^{-13}$. The tests check the theta-function $\wp$ (periodicity, $g_2$ of the
+square lattice), the symmetric tori (hexagonal: $c=0$ and three edges $\pi/3$; rectangular: a double
+zero at $(1+\tau)/2$, two loops of $\pi/2$ at $\tau=i$) and covariance: $c(\tau+1)=c(\tau)$ and $c(-1/\tau)=\tau^2c(\tau)$.
+
+**Consequence for string field theory.** On a once-punctured torus the shortest cycle of the
+critical graph is at most $2\pi/3$, and for one puncture at any genus $g\ge1$ the whole graph has
+length $\pi$, while all its cycles are non-separating. So these surfaces never meet the
+length condition of a vertex region: there is no Strebel vertex at higher genus with one puncture.
+Closed string field theory there uses minimal-area metrics, whose bands of saturating geodesics
+cross at non-zero genus, so that they are not Jenkins–Strebel (Headrick–Zwiebach,
+[arXiv:1806.00450](https://arxiv.org/abs/1806.00450)), or hyperbolic metrics (Costello–Zwiebach,
+[arXiv:1909.00033](https://arxiv.org/abs/1909.00033); Fırat, [arXiv:2306.08599](https://arxiv.org/abs/2306.08599)). The unsupervised
+loss carries over to Strebel differentials at any genus, but higher-genus contact terms need a
+different target.
+
 ## Reproduce
 
 ```bash
 pip install -r requirements.txt
-pytest tests                                   # 106 tests, ~5 min
+pytest tests                                   # 110 tests, ~5 min
 
 # accessory network (§§4-5)
 python make_ground_truth.py                    # 300 solves, ~2 min
@@ -925,6 +990,9 @@ python evaluate_v5.py --ind runs/indicator5_long/best_params.npz --sets test,mc 
 
 # beyond five punctures (§14)
 python n6_family.py                            # six punctures through the octahedron, ~1 min
+
+# higher genus (§15)
+python torus11.py                              # the once-punctured torus, a few seconds
 ```
 
 `make_v4.py`, `evaluate_v4.py`, `make_indicator_data5.py` and `evaluate_v5.py` save their progress
@@ -947,12 +1015,14 @@ sftnn/indicator.py     vertex-region network (real MLP, ELU; 2(n - 3) real input
 sftnn/general.py       any n: differential, complex lengths, loss, mapping radii, symmetric points
 sftnn/quintic.py       n = 5: Gauss-Newton solver; the prism cell in edge-length coordinates
 sftnn/v5.py            n = 5: coordinates and graded product rule on the prism cell
+sftnn/torus.py         genus 1, one puncture: wp from theta functions, Strebel solver
 train.py, evaluate.py, make_ground_truth.py, make_figure.py              accessory network
 make_v4.py, make_indicator_data.py, train_indicator.py, evaluate_v4.py,
 make_figure_v4.py                                                         contact term
 make_v5.py, probe_v5.py                                                   five punctures
 v5_region.py, train5.py, make_indicator_data5.py, evaluate_v5.py          five punctures, networks
 n6_family.py                                                              six punctures (§14)
+torus11.py                                                                higher genus (§15)
 data/ground_truth.npz  a*(xi) on 300 held-out moduli
 data/indicator.npz     Theta(xi) labels: 1e5 train, 1e4 validation, 1e4 test moduli
 data/indicator5.npz    five punctures: Theta labels of the train, validation and test moduli in D
@@ -964,11 +1034,12 @@ runs/v4/               ground_truth.json (v4 without networks), nn_pipeline.json
 runs/v5/               rule_*.json: v5 without networks, one file per rule; probe.json (§12);
                        region.json (where V05 lies), mc.json and mc_long.json (Monte Carlo, §13)
 runs/n6/               family.json: the six-puncture family of §14
+runs/torus/            strebel11.json: the once-punctured torus (§15)
 figs/                  results.png (§5), v4.png (top of this page)
 legacy/                May 2025 code, unchanged; restored commented-out variants
 tests/                 error hierarchy, checkpoints, mpmath cross-checks, symmetries, gradients,
                        merging zeros, training loop, mapping radii, critical graph, v4,
-                       general n, five punctures, five-puncture networks, six punctures
+                       general n, five punctures, five-puncture networks, six punctures, torus
 ```
 
 ## History
