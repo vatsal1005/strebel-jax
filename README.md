@@ -7,7 +7,8 @@ the Strebel differential, without labels, and one for the vertex region. With th
 these give the quartic contact term $v_4$ of the closed-string tachyon. This repository
 reproduces each step and checks each network against a computation of the same quantity
 without networks. Sections 11 to 13 extend the method to any number of punctures and compute
-the quintic term $v_5$, without networks and from the networks.
+the quintic term $v_5$, without networks and from the networks; section 14 discusses six and more
+punctures.
 
 | | this repo | literature |
 |---|---|---|
@@ -19,7 +20,7 @@ the quintic term $v_5$, without networks and from the networks.
 | mapping radii $\rho_0,\rho_1,\rho_\xi,\rho_\infty$ at $\xi=-0.2+1.5i$ (§6) | $0.698193,\ 0.886280,\ 1.341185,\ 0.461379$ | $0.69819,\ 0.88628,\ 1.34118,\ 0.46138$ (Moeller 2004) |
 | accessory network: median loss on the training moduli (§5) | $1.7\times10^{-7}$ | $3.8\times10^{-8}$ |
 | vertex-region network: accuracy on test moduli (§9) | 99.73% | 99.68% |
-| tests | `pytest tests`: 105 tests, ~5 min on a laptop CPU | |
+| tests | `pytest tests`: 106 tests, ~5 min on a laptop CPU | |
 
 Without networks, $v_4=72.3902754051$, inside Moeller's error bar. The network pipeline is low by
 $0.122$, or 0.17%, which is inside the spread of the paper's four networks, $72.320\pm0.146$.
@@ -548,12 +549,13 @@ The segment integrals of §3 (any number of other zeros and punctures on the fac
 integrand), the pair weights and their connectivity argument, and the mapping radii of §6 (with
 $\infty$ treated in $1/z$) carry over unchanged.
 
-**Checks** (`tests/test_general.py`, 17 tests).
+**Checks** (`tests/test_general.py`, 18 tests).
 
 * For $n=4$ the numerator and the six lengths equal those of `sftnn/strebel.py` to $10^{-13}$, and
   the four radii those of `sftnn/radii.py` to $10^{-14}$.
 * The normalisation at every puncture, for $n=5,6,7$, and the inverse map from $P$ back to $A$.
 * The exact solutions below, for $n=4,\dots,8$.
+* The six-puncture family of §14 at $r=0.3$: the cube, its edge lengths, and a girth below $2\pi$.
 
 **Symmetric points.** With the punctures at $0$, $\infty$ and the $m$-th roots of unity $\omega^k$, $\omega=e^{2\pi i/m}$, $m=n-2$,
 $P=-(z^{2m}+(m^2-2)z^m+1)$, i.e. $A=0$. Under $t=z^m$ this is the unique differential with these
@@ -813,11 +815,79 @@ steps reach $10^{-12}$ at 98.6% of the moduli, and one step removes its bias. Th
 network's error, a balance of wrong inclusions and exclusions that carry 15% and 20% of
 the integral, is the larger one.
 
+## 14. Beyond five punctures (`n6_family.py`)
+
+**What carries over.** The building blocks are written for any $n$: the differential and loss (§11), the
+mapping radii, the tracing of the critical graph and its girth (`sftnn/graph.py` never assumes a
+graph shape), Newton from a network's guess, and the networks, with $n-3$ complex inputs and
+outputs. The loss needs no knowledge of the critical graph, which a direct method such as the
+cells of §12 must fix in advance.
+
+**The vertex region needs the girth.** The paper replaces "every closed curve around two or more
+punctures has length at least $2\pi$" by "every edge of the critical graph has length at most
+$\pi$", and notes that this holds for four and five punctures only. In $V_{0,n}$ the critical graph
+has no edge cut of size one or two. For a cut $\lbrace e,e'\rbrace$, the two faces on either side of $e$ are
+also those of $e'$, and their boundaries, minus $e$ and $e'$, form one closed curve on each side of the
+cut, of total length $4\pi-2(\ell_e+\ell_{e'})$. For a bridge $e$ the face on both sides is the same,
+and the total is $2\pi-2\ell_e$. Either way one of the curves is shorter than $2\pi$. A curve around a
+single puncture is at least $2\pi$ long: the closed trajectories of that puncture's ring domain have
+length $2\pi$ and are geodesics of the flat metric $\lvert\varphi\rvert^{1/2}\lvert dz\rvert$, whose cone angles at the
+zeros exceed $2\pi$, so they are the shortest curves in their class. The short curve therefore has at
+least two punctures on each side, and the surface is outside $V_{0,n}$. So in $V_{0,n}$ the graph is
+3-edge-connected. For simple zeros it is cubic, hence 3-connected, and it is the dual of a
+triangulation of the sphere with the punctures as vertices. Each simple cycle bounds a set $F$ of
+faces with connected union and connected complement. The cycle has length
+$2\pi\lvert F\rvert-2\sum_{e\subset F}\ell_e$, the sum over the edges inside $F$, so
+
+$$
+\Theta=1\iff\sum_{e\subset F}\ell_e\le\pi\bigl(\lvert F\rvert-1\bigr)\quad\text{for all such}\ F\ \text{with}\ 2\le\lvert F\rvert\le n-2 .
+$$
+
+Two faces with a connected union share exactly one edge, so for $\lvert F\rvert=2$ this is $\ell_e\le\pi$. For
+$n\le5$, $F$ or its complement has two faces, and that is the whole condition. From $n=6$ on, three
+faces against three add new conditions. `n6_family.py` follows the six-punctured spheres with
+punctures $r\omega^k$ and $e^{i\pi/3}\omega^k/r$, with $k=0,1,2$ and $\omega=e^{2\pi i/3}$, by continuation from the regular
+octahedron at $r=0.5176$, where every edge is $\pi/2$. The critical graph stays a cube. The three
+edges at each of its zeros $z=0$ and $z=\infty$ have length $a$, the other six $\pi-a$, and the curve
+around the three punctures $r\omega^k$ is the hexagon of the short edges, of length $6(\pi-a)$:
+
+| $r$ | $a/\pi$ | $\mathrm{girth}/\pi$ | every edge $\le\pi$ | girth $\ge2\pi$ |
+|---|---|---|---|---|
+| 0.5176 | 0.5000 | 2.0000 | yes | yes |
+| 0.45 | 0.5887 | 2.0000 | yes | yes |
+| 0.40 | 0.6525 | 2.0000 | yes | yes |
+| 0.35 | 0.7138 | 1.7173 | yes | no |
+| 0.30 | 0.7718 | 1.3692 | yes | no |
+| 0.27 | 0.8047 | 1.1715 | yes | no |
+
+The Strebel residuals are below $2\times10^{-14}$ and the face perimeters equal $2\pi$ to $2\times10^{-14}$.
+The family leaves $V_{0,6}$ at $r^{\ast}=0.38864$, where $a=2\pi/3$, while every edge stays below $\pi$. The girth
+test of §7 needs no change.
+
+**What grows with $n$.**
+
+* The loss: $\binom{2n-4}{2}$ segments, each with $3n-7$ factors per quadrature node: $6\times5$ for $n=4$,
+  $15\times8$ for $n=5$ and $28\times11$ for $n=6$.
+* The networks: with the paper's sizes and as many training moduli, at $n=5$ the accessory
+  network's loss ends three orders of magnitude above $n=4$, and the vertex-region network's test
+  accuracy falls from 99.7% to 95.1%. The pipeline's error grows from 0.17% to 2.9% (§13).
+* The labels: every labelled modulus needs an exact solution. At $n=5$, five Newton steps from the
+  network's guess converge at 98.6% of the moduli, and the $2.2\times10^5$ labels of §13 take about
+  4 h on 4 cores.
+* The direct method of §12 needs one cell solver and one product rule per type of critical
+  graph in $V_{0,n}$, each the dual of a triangulation of the sphere with $n$ vertices. There are
+  $1,1,2,5,14,50,233$ such triangulations for $n=4,\dots,10$ (OEIS A000109), and each type has its own
+  walls and corners. Monte Carlo over moduli space
+  with the two networks never needs the cells; its error depends on how well the sampling density
+  follows $\mu$ on $V_{0,n}$.
+
+We know of no published value of the sextic coupling to compare with.
+
 ## Reproduce
 
 ```bash
 pip install -r requirements.txt
-pytest tests                                   # 105 tests, ~5 min
+pytest tests                                   # 106 tests, ~5 min
 
 # accessory network (§§4-5)
 python make_ground_truth.py                    # 300 solves, ~2 min
@@ -852,6 +922,9 @@ python train_indicator.py --data data/indicator5.npz --epochs 3000 --out runs/in
 python evaluate_v5.py --draws 500000 --runs 4  # Monte Carlo, ~1.5 h
 python evaluate_v5.py --ind runs/indicator5_long/best_params.npz --sets test,mc --newton 0 --runs 0 \
     --out runs/v5/mc_long.json                 # the 3000-epoch network on the unseen draws, ~10 min
+
+# beyond five punctures (§14)
+python n6_family.py                            # six punctures through the octahedron, ~1 min
 ```
 
 `make_v4.py`, `evaluate_v4.py`, `make_indicator_data5.py` and `evaluate_v5.py` save their progress
@@ -879,6 +952,7 @@ make_v4.py, make_indicator_data.py, train_indicator.py, evaluate_v4.py,
 make_figure_v4.py                                                         contact term
 make_v5.py, probe_v5.py                                                   five punctures
 v5_region.py, train5.py, make_indicator_data5.py, evaluate_v5.py          five punctures, networks
+n6_family.py                                                              six punctures (§14)
 data/ground_truth.npz  a*(xi) on 300 held-out moduli
 data/indicator.npz     Theta(xi) labels: 1e5 train, 1e4 validation, 1e4 test moduli
 data/indicator5.npz    five punctures: Theta labels of the train, validation and test moduli in D
@@ -889,11 +963,12 @@ runs/indicator5*/      five punctures: vertex-region network, 600 and at most 30
 runs/v4/               ground_truth.json (v4 without networks), nn_pipeline.json (§10)
 runs/v5/               rule_*.json: v5 without networks, one file per rule; probe.json (§12);
                        region.json (where V05 lies), mc.json and mc_long.json (Monte Carlo, §13)
+runs/n6/               family.json: the six-puncture family of §14
 figs/                  results.png (§5), v4.png (top of this page)
 legacy/                May 2025 code, unchanged; restored commented-out variants
 tests/                 error hierarchy, checkpoints, mpmath cross-checks, symmetries, gradients,
                        merging zeros, training loop, mapping radii, critical graph, v4,
-                       general n, five punctures, five-puncture networks
+                       general n, five punctures, five-puncture networks, six punctures
 ```
 
 ## History

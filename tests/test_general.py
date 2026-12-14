@@ -1,5 +1,6 @@
-"""The general-n differential: agreement with the n = 4 code, normalisation, and exact Strebel
-differentials at the symmetric configurations for n = 4, ..., 8."""
+"""The general-n differential: agreement with the n = 4 code, normalisation, exact Strebel
+differentials at the symmetric configurations for n = 4, ..., 8, and a six-puncture surface
+that passes the edge test of the paper but lies outside the vertex region."""
 import numpy as np
 import pytest
 import jax.numpy as jnp
@@ -116,3 +117,35 @@ def test_symmetric_points_mu_closed_form(n):
     assert abs(float(G.integrand(jnp.asarray(A), p)) / mu - 1) < 1e-13
     if n == 5:
         assert abs(mu - 5 ** (25 / 3) / 2 ** (44 / 3)) < 1e-12
+
+
+def test_n6_edge_test_is_not_enough():
+    # punctures r w^k and e^{i pi/3} w^k / r (k = 0, 1, 2), continued from the octahedron
+    # (n6_family.py): the critical graph is the cube, with six edges of length a and six of
+    # pi - a. The curve around the three punctures r w^k (the hexagon of short edges) has length
+    # 6 (pi - a) < 2 pi, so the surface is outside V_{0,6}, although every edge is shorter than pi
+    from sftnn import quintic as Q
+    from sftnn.graph import faces, girth
+    w = np.exp(2j * np.pi / 3)
+
+    def moduli(r):
+        u = r * w ** np.arange(3)
+        v = np.exp(1j * np.pi / 3) * w ** np.arange(3) / r
+        m = lambda z: (z - u[0]) / (z - v[1]) * (u[1] - v[1]) / (u[1] - u[0])
+        return np.array([m(u[2]), m(v[0]), m(v[2])])
+
+    r_oct = np.tan(np.arccos(1 / np.sqrt(3)) / 2)
+    assert np.max(np.abs(np.sort_complex(np.round(moduli(r_oct), 12)) - np.sort_complex(np.array([-1, -1j, 1j])))) < 1e-12
+    A, res = Q.solve(moduli(0.3), np.zeros(3, complex), moduli(r_oct), n_steps=12, iters=5)
+    assert res < 1e-13
+    Z, edges = Q.critical_graph(A, moduli(0.3))
+    L = np.sort([e[4] for e in edges])
+    fc = faces(edges)
+    assert len(Z) == 8 and len(edges) == 12 and sorted(len(f) for f in fc) == [4] * 6
+    assert max(abs(sum(e[4] for e in (edges[i] for i in f)) - 2 * np.pi) for f in fc) < 1e-12
+    a = L[6:].mean()
+    assert np.ptp(L[:6]) < 1e-12 and np.ptp(L[6:]) < 1e-12 and abs(L[:6].mean() - (np.pi - a)) < 1e-12
+    assert 2 * np.pi / 3 < a < np.pi                       # every edge < pi: the edge test accepts
+    g = girth(8, [(m, e, l) for m, _, e, _, l in edges])
+    assert abs(g - 6 * (np.pi - a)) < 1e-12 and g < 2 * np.pi - 0.5
+    assert Q.theta(A, moduli(0.3))[0] == 0
