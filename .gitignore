@@ -9,3 +9,6 @@ runs/v4/exact_grid/
 *.tmp.npz
 runs/v5/*.npz
 runs/v5/queue.sh
+runs/v5/done_*
+runs/v5/cache_*/
+data/indicator5_*.npz

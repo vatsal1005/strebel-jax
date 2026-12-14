@@ -2,7 +2,8 @@
 
 Real-valued fully connected network on (Re xi, Im xi), hidden layers [512, 32, 8, 8] with
 ELU(alpha = 0.25), one output logit; Theta_NN = H(sigmoid(logit) - 1/2) = H(logit). Trained by
-binary cross-entropy on labels from the traced critical graph (sftnn/exact.py).
+binary cross-entropy on labels from the traced critical graph (sftnn/exact.py). For five
+punctures the input is (Re xi_1, Im xi_1, Re xi_2, Im xi_2) (d_in = 4; xi of shape (..., 2)).
 """
 import jax
 import jax.numpy as jnp
@@ -11,9 +12,9 @@ HIDDEN = (512, 32, 8, 8)
 ALPHA = 0.25
 
 
-def init_params(key, hidden=HIDDEN):
+def init_params(key, hidden=HIDDEN, d_in=2):
     """Glorot-normal weights (variance 2/(fan_in + fan_out)), zero biases."""
-    sizes = (2,) + tuple(hidden) + (1,)
+    sizes = (d_in,) + tuple(hidden) + (1,)
     params = []
     for din, dout in zip(sizes[:-1], sizes[1:]):
         key, k = jax.random.split(key)
@@ -22,12 +23,15 @@ def init_params(key, hidden=HIDDEN):
     return params
 
 
-def features(xi):
-    return jnp.stack([jnp.real(xi), jnp.imag(xi)], axis=-1)
+def features(xi, d_in=2):
+    """(Re xi, Im xi) for one modulus (xi of shape (...,)); for d_in = 2m, xi has shape
+    (..., m) and the features are (Re xi_1, Im xi_1, ..., Re xi_m, Im xi_m)."""
+    x = jnp.stack([jnp.real(xi), jnp.imag(xi)], axis=-1)
+    return x if d_in == 2 else x.reshape(x.shape[:-2] + (d_in,))
 
 
 def logit(params, xi):
-    x = features(xi)
+    x = features(xi, params[0]["W"].shape[0])
     for layer in params[:-1]:
         x = jax.nn.elu(x @ layer["W"] + layer["b"], ALPHA)
     return (x @ params[-1]["W"] + params[-1]["b"])[..., 0]

@@ -1,6 +1,7 @@
 """Supervised training of the indicator network on labels from the traced critical graph.
 
     python train_indicator.py --out runs/indicator
+    python train_indicator.py --out runs/indicator --eval-only   # only <out>/eval.json
 
 Defaults follow Table 5 of arXiv:2211.09129 for the indicator network: hidden layers
 [512, 32, 8, 8], ELU(0.25), AdamW (lr 7e-5, weight decay 1.5e-3), global-norm clip 4,
@@ -16,13 +17,28 @@ import numpy as np
 import optax
 
 from sftnn.indicator import init_params, bce, logit
-from train import save_params
+from train import save_params, load_params
 
 
 def accuracy(params, xi, y, chunk=20_000):
     f = jax.jit(logit)
     z = np.concatenate([np.asarray(f(params, jnp.asarray(xi[i:i + chunk]))) for i in range(0, len(xi), chunk)])
     return float(np.mean((z > 0) == (y > 0)))
+
+
+def write_eval(out, d):
+    """Accuracy of the saved best parameters on the training, validation and test moduli, and the
+    best epoch, to <out>/eval.json."""
+    params = load_params(os.path.join(out, "best_params.npz"))
+    ev = {s: accuracy(params, np.asarray(d[f"xi_{s}"]), np.asarray(d[f"theta_{s}"])) for s in ("train", "val", "test")}
+    with open(os.path.join(out, "log.json")) as f:
+        log = json.load(f)
+    ev["best_epoch"] = int(min(log, key=lambda r: r["val_bce"])["epoch"])
+    ev["epochs_run"] = len(log)
+    with open(os.path.join(out, "eval.json"), "w") as f:
+        json.dump(ev, f, indent=1)
+    print("accuracy:", json.dumps(ev), flush=True)
+    return ev
 
 
 def main(argv=None):
@@ -38,19 +54,23 @@ def main(argv=None):
     ap.add_argument("--patience", type=int, default=100)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="runs/indicator")
+    ap.add_argument("--eval-only", action="store_true", help="only write <out>/eval.json from the saved run")
     args = ap.parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
-    with open(os.path.join(args.out, "args.json"), "w") as f:
-        json.dump(vars(args), f, indent=1)
-
     d = np.load(args.data)
+    if args.eval_only:
+        return write_eval(args.out, d)
+    with open(os.path.join(args.out, "args.json"), "w") as f:
+        json.dump({k: v for k, v in vars(args).items() if k != "eval_only"}, f, indent=1)
+
     xtr, ytr = jnp.asarray(d["xi_train"]), jnp.asarray(d["theta_train"], dtype=jnp.float64)
     xva, yva = jnp.asarray(d["xi_val"]), jnp.asarray(d["theta_val"], dtype=jnp.float64)
 
     sched = lambda e: args.lr * args.decay ** (e // args.period)
     opt = optax.chain(optax.clip_by_global_norm(args.clip),
                       optax.inject_hyperparams(optax.adamw)(learning_rate=sched(0), weight_decay=args.weight_decay))
-    params = init_params(jax.random.PRNGKey(args.seed))
+    d_in = 2 if xtr.ndim == 1 else 2 * xtr.shape[1]        # n = 4: xi; n = 5: (xi_1, xi_2)
+    params = init_params(jax.random.PRNGKey(args.seed), d_in=d_in)
     state = opt.init(params)
 
     @jax.jit
@@ -87,6 +107,7 @@ def main(argv=None):
             since += 1
         with open(os.path.join(args.out, "log.json"), "w") as f:
             json.dump(log, f)
+    write_eval(args.out, d)
     return params
 
 
