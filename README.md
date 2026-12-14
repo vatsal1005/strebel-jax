@@ -15,20 +15,20 @@ the quintic term $v_5$, without networks and from the networks.
 | $v_4$ from the two networks: trapezoid on the paper's $700\times700$ grid / Monte Carlo, 5 runs of $2\times10^6$ points (§10) | $72.268$ / $72.26\pm0.09$ | $72.396$ / $72.366\pm0.096$ (Erbin–Fırat, best network) |
 | the same grid with exact $a^{\ast}$ and exact vertex region (§10) | $72.339$ | – |
 | $v_5$ without networks: Newton solver on the prism cells of the vertex region, product quadrature (§12) | $\kappa^2V_{t^5}=9.92118\pm0.00001$, i.e. $v_5=-1190.542\pm0.001$ | $\kappa^2V_{t^5}=9.924\pm0.008$ (Moeller 2006) |
-| $v_5$ from the two networks: Monte Carlo, 4 runs of $5\times10^5$ draws (§13) | $\kappa^2V_{t^5}=9.636\pm0.020$, $2.9\%$ low | – |
+| $v_5$ from the two networks: Monte Carlo, 4 runs of $5\times10^5$ draws (§13) | $\kappa^2V_{t^5}=9.636\pm0.020$, 2.9% low | – |
 | mapping radii $\rho_0,\rho_1,\rho_\xi,\rho_\infty$ at $\xi=-0.2+1.5i$ (§6) | $0.698193,\ 0.886280,\ 1.341185,\ 0.461379$ | $0.69819,\ 0.88628,\ 1.34118,\ 0.46138$ (Moeller 2004) |
 | accessory network: median loss on the training moduli (§5) | $1.7\times10^{-7}$ | $3.8\times10^{-8}$ |
-| vertex-region network: accuracy on test moduli (§9) | $99.73\%$ | $99.68\%$ |
+| vertex-region network: accuracy on test moduli (§9) | 99.73% | 99.68% |
 | tests | `pytest tests`: 105 tests, ~5 min on a laptop CPU | |
 
 Without networks, $v_4=72.3902754051$, inside Moeller's error bar. The network pipeline is low by
-$0.122$, or $0.17\%$, which is inside the spread of the paper's four networks, $72.320\pm0.146$.
+$0.122$, or 0.17%, which is inside the spread of the paper's four networks, $72.320\pm0.146$.
 Replacing its inputs one at a time on the same grid splits this into $-0.051$ from the trapezoid
 grid itself, $-0.041$ from the accessory network and $-0.032$ from the vertex-region network (§10).
 For five punctures, without networks, $\kappa^2V_{t^5}=9.92118\pm0.00001$, $0.35\sigma$ below Moeller's Monte
 Carlo value $9.924\pm0.008$ (§12). From the two networks, trained by the paper's recipe, Monte
-Carlo gives $9.636\pm0.020$, $2.9\%$ low: the accessory network adds $1.7\%$, and the vertex-region
-network, $95\%$ accurate, removes $5.0\pm0.8\%$ (§13).
+Carlo gives $9.636\pm0.020$, 2.9% low: the accessory network adds 1.7%, and the vertex-region
+network, 95% accurate, removes 5.0 ± 0.8% (§13).
 
 ![vertex region and v4](figs/v4.png)
 
@@ -465,7 +465,7 @@ As in the paper (Table 5), the network is a real MLP $(\mathrm{Re}\ \xi,\mathrm{
 * Hidden widths $512,32,8,8$, ELU with $\alpha=0.25$, binary cross-entropy against $\Theta(\xi)\in\lbrace0,1\rbrace$.
 * AdamW: learning rate $7\times10^{-5}$, weight decay $1.5\times10^{-3}$, global-norm clip 4, batch 64.
 * Learning rate $\times0.99$ every 5 epochs. Table 5 says "steps", but per step the rate would fall
-  to $4\%$ of its value within one epoch.
+  to 4% of its value within one epoch.
 * Early stopping with patience 100, at most 600 epochs.
 
 **Labels** (`make_indicator_data.py`, ~17 min). There are $10^5$ training, $10^4$ validation and $10^4$
@@ -745,20 +745,20 @@ Stage 1 is the first 49 epochs of a run planned for 150 and interrupted; `--epoc
 it. Stage 2 starts from its best epoch and validates an exponential average of the parameters
 (decay $0.9995$ per step). At the constant rate, the validation median of the raw parameters
 scatters between $9\times10^{-4}$ and $8\times10^{-3}$ from epoch to epoch, while that of the average falls
-steadily, by about $1\%$ per epoch. In the final decay the two meet, at $3.4\times10^{-4}$ and
+steadily, by about 1% per epoch. In the final decay the two meet, at $3.4\times10^{-4}$ and
 $3.2\times10^{-4}$. The same network, with as many training moduli in twice the dimension, ends three
 orders of magnitude above four punctures. On the labelled moduli below, $\max_j\lvert a_j-a_j^{\ast}\rvert$ has
 median $0.032$ and 90th percentile $0.086$ (four punctures: $6.9\times10^{-4}$ and $1.8\times10^{-3}$, §5). In $V_{0,5}$ the
-network's $\mu$ is off by a median $3.3\%$, 90th percentile $9.8\%$ (four punctures: $0.08\%$ and $0.29\%$, §10).
+network's $\mu$ is off by a median 3.3%, 90th percentile 9.8% (four punctures: 0.08% and 0.29%, §10).
 
 **Labels** (`make_indicator_data5.py`, ~4 h). $10^5$ training, $10^4$ validation, $10^4$ test and $10^5$ further
-moduli are drawn from $p$ on all of $\mathbb C^2$, and $\Theta=0$ outside $D$. Inside $D$, which holds $75.3\%$ of
+moduli are drawn from $p$ on all of $\mathbb C^2$, and $\Theta=0$ outside $D$. Inside $D$, which holds 75.3% of
 the draws, five Gauss-Newton steps from the network's guess bring the residual (the largest weighted
-$\lvert\mathrm{Im}\ \ell\rvert$) below $10^{-12}$ at $98.6\%$ of the moduli. The rest are continued from the nearest
-solved moduli, and the $0.6\%$ still above $10^{-12}$ get 20 more steps. Then $\Theta$ follows from the girth
-of the traced graph (§7), and $\mu$ from the radii. $0.33\%$ of the moduli in $D$ end with residuals
+$\lvert\mathrm{Im}\ \ell\rvert$) below $10^{-12}$ at 98.6% of the moduli. The rest are continued from the nearest
+solved moduli, and the 0.6% still above $10^{-12}$ get 20 more steps. Then $\Theta$ follows from the girth
+of the traced graph (§7), and $\mu$ from the radii. 0.33% of the moduli in $D$ end with residuals
 between $10^{-12}$ and $6\times10^{-11}$; by their girth none of them lies in $V_{0,5}$, and they are dropped.
-$19.1\%$ of all draws lie in $V_{0,5}$.
+19.1% of all draws lie in $V_{0,5}$.
 
 **Vertex-region network** (`train_indicator.py --data data/indicator5.npz`, ~8 min). The network and
 training of §9, with the four inputs $\mathrm{Re}\ \xi_k$, $\mathrm{Im}\ \xi_k$, on the labelled moduli in $D$.
@@ -769,8 +769,8 @@ training of §9, with the four inputs $\mathrm{Re}\ \xi_k$, $\mathrm{Im}\ \xi_k$
 | five punctures: at most 3000 epochs (stopped early after 941, best epoch 840) | 97.02% | 95.13% | 95.46% |
 | four punctures (§9) | 99.81% | 99.81% | 99.73% |
 
-The longer run repeats the shorter one exactly for 600 epochs and then gains $0.2\%$ in validation and
-$0.4\%$ in test accuracy: the gap to four punctures is not the epoch budget. The 600-epoch network is used below.
+The longer run repeats the shorter one exactly for 600 epochs and then gains 0.2% in validation and
+0.4% in test accuracy: the gap to four punctures is not the epoch budget. The 600-epoch network is used below.
 
 **Monte Carlo** (`evaluate_v5.py`, ~1.5 h). With $\Theta=0$ outside $D$, $\kappa^2V_{t^5}=\mathbb E_p[\Theta\mu/p]/(60\pi^2)$.
 On the labelled draws, each network ingredient replaces its exact counterpart in turn; the paired
@@ -794,23 +794,23 @@ fresh draws, as the paper does for four punctures. Errors are standard errors.
 
 1. **Exact ingredients**, $9.999\pm0.056$, are $1.4$ standard errors above §12: the sampling, the domain
    $D$ and the labels reproduce the integral.
-2. **The accessory network, $+1.7\%$.** Its errors in $\mu$ do not average out. One Gauss-Newton step
-   from its guess brings $\max_j\lvert a_j-a_j^{\ast}\rvert$ to a median $3.6\times10^{-4}$, the error in $\mu$ to $0.016\%$,
-   and the shift to $0.004\%$.
-3. **The vertex-region network, $-5.0\pm0.8\%$.** Of the 82,441 labelled moduli in $D$ that it has
+2. **The accessory network, +1.7%.** Its errors in $\mu$ do not average out. One Gauss-Newton step
+   from its guess brings $\max_j\lvert a_j-a_j^{\ast}\rvert$ to a median $3.6\times10^{-4}$, the error in $\mu$ to 0.016%,
+   and the shift to 0.004%.
+3. **The vertex-region network, −5.0 ± 0.8%.** Of the 82,441 labelled moduli in $D$ that it has
    not seen, it puts 1,790 wrongly inside, which add $+1.53$, and 2,411 wrongly outside, which remove
-   $-2.03$. Its error is the difference of two terms of $15\%$ and $20\%$ of the integral. The
+   $-2.03$. Its error is the difference of two terms of 15% and 20% of the integral. The
    3000-epoch network gets 1,836 and 2,153 wrong, adding $+1.44$ and removing $-1.84$, a net
    $-0.40\pm0.07$.
 4. **Both networks**, $-0.33\pm0.08$ on the same draws, the sum of the two. On fresh draws the
-   pipeline gives $9.636\pm0.020$, $0.285\pm0.020$ or $2.9\%$ below §12; in the paper's sign,
+   pipeline gives $9.636\pm0.020$, $0.285\pm0.020$ or 2.9% below §12; in the paper's sign,
    $v_5=-1156.3\pm2.4$ against $-1190.542\pm0.001$.
 
-At four punctures the same recipe is low by $0.17\%$ (§10); at five, by $2.9\%$, about 35 times
+At four punctures the same recipe is low by 0.17% (§10); at five, by 2.9%, about 35 times
 Moeller's error bar. Both networks lose accuracy in the larger moduli space with the same sizes and
 numbers of training moduli. The accessory network's guess remains good enough for Newton: five
-steps reach $10^{-12}$ at $98.6\%$ of the moduli, and one step removes its bias. The vertex-region
-network's error, a balance of wrong inclusions and exclusions that carry $15\%$ and $20\%$ of
+steps reach $10^{-12}$ at 98.6% of the moduli, and one step removes its bias. The vertex-region
+network's error, a balance of wrong inclusions and exclusions that carry 15% and 20% of
 the integral, is the larger one.
 
 ## Reproduce
