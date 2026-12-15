@@ -1,7 +1,7 @@
 # Strebel differentials and the four-string contact term from neural networks (JAX)
 
 A reproduction of H. Erbin and A. H. Fırat, *Characterizing 4-string contact interaction using
-machine learning*, [arXiv:2211.09129](https://arxiv.org/abs/2211.09129) (JHEP 04 (2024) 016).
+machine learning*, [arXiv:2211.09129](https://arxiv.org/abs/2211.09129) (JHEP 04 (2024) 016).[^code]
 The paper trains two networks on the four-punctured sphere: one for the accessory parameter of
 the Strebel differential, without labels, and one for the vertex region. With the mapping radii,
 these give the quartic contact term $v_4$ of the closed-string tachyon. This repository
@@ -1050,3 +1050,5 @@ started Part III at Cambridge. The diagnosis in §2 (August 2026), and the corre
 solvers, contact-term pipeline, tests and training runs (December 2026), were done with the
 help of an AI assistant (Claude). Every number quoted here is produced by code in this
 repository.
+
+[^code]: The authors' repository [HaroldErbin/pysft-nn](https://github.com/HaroldErbin/pysft-nn), linked in the paper's footnote 13, provides the weights and architectures of the two four-puncture networks with an example; the paper leaves the complete code to a later release, which has not appeared there as of December 2026 (last commit 6 January 2023), so the solvers, training and contact-term pipeline here are written from the paper's text.
