@@ -1,4 +1,4 @@
-# Strebel differentials and the four-string contact term from neural networks (JAX)
+# Strebel differentials and the four- and five-string contact terms from neural networks (JAX)
 
 A reproduction of H. Erbin and A. H. Fırat, *Characterizing 4-string contact interaction using
 machine learning*, [arXiv:2211.09129](https://arxiv.org/abs/2211.09129) (JHEP 04 (2024) 016).[^code]
